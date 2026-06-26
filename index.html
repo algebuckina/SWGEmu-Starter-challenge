@@ -1,0 +1,648 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>SWGEmu Run Generator</title>
+    <style>
+        :root {
+            --bg: #0b1220;
+            --panel: #0f1a2d;
+            --panel2: #101f36;
+            --text: #e7edf7;
+            --muted: #9fb0c8;
+            --accent: #6ee7ff;
+            --good: #3ddc97;
+            --warn: #ffcc66;
+            --bad: #ff6b6b;
+            --border: rgba(255, 255, 255, .08);
+            --shadow: 0 10px 30px rgba(0, 0, 0, .35);
+            --radius: 14px;
+            --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+            --sans: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: var(--sans);
+            background: radial-gradient(1200px 600px at 20% 0%, rgba(110, 231, 255, .12), transparent 60%),
+                radial-gradient(900px 500px at 80% 10%, rgba(61, 220, 151, .10), transparent 60%),
+                var(--bg);
+            color: var(--text);
+        }
+
+        .wrap {
+            max-width: 1200px;
+            margin: 24px auto;
+            padding: 0 16px 48px;
+        }
+
+        header {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            gap: 16px;
+            margin-bottom: 18px;
+        }
+
+        h1 {
+            margin: 0;
+            font-size: 22px;
+            letter-spacing: .2px;
+        }
+
+        .sub {
+            margin: 6px 0 0;
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        .controls {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            flex-wrap: wrap;
+            justify-content: flex-end;
+        }
+
+        button {
+            border: 1px solid var(--border);
+            background: linear-gradient(180deg, rgba(110, 231, 255, .16), rgba(110, 231, 255, .08));
+            color: var(--text);
+            padding: 10px 12px;
+            border-radius: 12px;
+            cursor: pointer;
+            box-shadow: var(--shadow);
+            transition: transform .08s ease, filter .15s ease;
+            font-weight: 600;
+            letter-spacing: .2px;
+        }
+
+        button:hover {
+            filter: brightness(1.05);
+        }
+
+        button:active {
+            transform: translateY(1px);
+        }
+
+        button.secondary {
+            background: linear-gradient(180deg, rgba(255, 255, 255, .08), rgba(255, 255, 255, .04));
+            box-shadow: none;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: 1.4fr .9fr;
+            gap: 16px;
+            align-items: start;
+        }
+
+        .panel {
+            background: linear-gradient(180deg, rgba(255, 255, 255, .06), rgba(255, 255, 255, .03));
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 14px;
+            box-shadow: var(--shadow);
+        }
+
+        .leftTop {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 10px;
+        }
+
+        .pill {
+            display: inline-flex;
+            gap: 8px;
+            align-items: center;
+            padding: 7px 10px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, .06);
+            border: 1px solid var(--border);
+            color: var(--muted);
+            font-size: 12px;
+            white-space: nowrap;
+        }
+
+        .pill b {
+            color: var(--text);
+            font-weight: 700;
+        }
+
+        .slots {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 12px;
+            margin-top: 10px;
+        }
+
+        .slot {
+            background: rgba(16, 31, 54, .7);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            overflow: hidden;
+            min-height: 210px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .slotHead {
+            padding: 10px 10px 8px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            background: rgba(0, 0, 0, .12);
+        }
+
+        .slotHead .label {
+            font-weight: 800;
+            letter-spacing: .2px;
+            font-size: 12px;
+            color: var(--muted);
+            text-transform: uppercase;
+        }
+
+        .slotHead .mins {
+            font-family: var(--mono);
+            font-size: 12px;
+            color: var(--accent);
+        }
+
+        .slotBody {
+            padding: 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .title {
+            font-size: 14px;
+            font-weight: 800;
+            line-height: 1.2;
+        }
+
+        .details {
+            font-size: 12px;
+            color: var(--muted);
+            line-height: 1.35;
+        }
+
+        .spinning {
+            font-family: var(--mono);
+            font-size: 13px;
+            color: rgba(231, 237, 247, .85);
+            opacity: .9;
+            padding: 6px 0;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .spinbox {
+            background: rgba(0, 0, 0, .20);
+            border: 1px dashed rgba(255, 255, 255, .12);
+            border-radius: 12px;
+            padding: 10px;
+        }
+
+        .rules h2 {
+            margin: 0 0 8px;
+            font-size: 14px;
+            letter-spacing: .2px;
+        }
+
+        .rules p, .rules li {
+            margin: 0;
+            color: var(--muted);
+            font-size: 12px;
+            line-height: 1.4;
+        }
+
+        .rules ul {
+            padding-left: 18px;
+            margin: 8px 0 0;
+        }
+
+        .hr {
+            height: 1px;
+            background: var(--border);
+            margin: 10px 0;
+        }
+
+        .mono {
+            font-family: var(--mono);
+            font-size: 12px;
+            color: var(--muted);
+        }
+
+        .copyRow {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            margin-top: 10px;
+        }
+
+        textarea {
+            width: 100%;
+            min-height: 160px;
+            resize: vertical;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            background: rgba(0, 0, 0, .25);
+            color: var(--text);
+            padding: 10px;
+            font-family: var(--mono);
+            font-size: 12px;
+            line-height: 1.35;
+        }
+
+        @media (max-width: 980px) {
+            .grid {
+                grid-template-columns: 1fr;
+            }
+
+            .slots {
+                grid-template-columns: 1fr;
+            }
+
+            .slot {
+                min-height: 180px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="wrap">
+        <header>
+            <div>
+                <h1>SWGEmu Run Generator</h1>
+                <div class="sub">Generates Task 1–4 + 1 Modifier, with a challenge time limit.</div>
+            </div>
+            <div class="controls">
+                <button id="btnGenerate">🎰 Generate Run</button>
+                <button class="secondary" id="btnCopy">📋 Copy Summary</button>
+            </div>
+        </header>
+
+        <div class="grid">
+            <!-- LEFT: slots -->
+            <div class="panel">
+                <div class="leftTop">
+                    <div class="pill">Time Limit: <b id="timeLimit">—</b></div>
+                    <div class="pill" style="display:none;">Total Minutes: <b id="totalMinutes">—</b></div>
+                </div>
+
+                <div class="slots">
+                    <div class="slot" id="slot1">
+                        <div class="slotHead">
+                            <div class="label">Task 1</div>
+                            <div class="mins" id="mins1" style="display:none;">-</div>
+                        </div>
+                        <div class="slotBody" id="body1"></div>
+                    </div>
+                    <div class="slot" id="slot2">
+                        <div class="slotHead">
+                            <div class="label">Task 2</div>
+                        </div>
+                        <div class="slotBody" id="body2"></div>
+                    </div>
+                    <div class="slot" id="slot3">
+                        <div class="slotHead">
+                            <div class="label">Task 3</div>
+                        </div>
+                        <div class="slotBody" id="body3"></div>
+                    </div>
+                    <div class="slot" id="slot4">
+                        <div class="slotHead">
+                            <div class="label">Task 4</div>
+                        </div>
+                        <div class="slotBody" id="body4"></div>
+                    </div>
+                    <div class="slot" id="slot5">
+                        <div class="slotHead">
+                            <div class="label">Modifier</div>
+                        </div>
+                        <div class="slotBody" id="body5"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- RIGHT: rules + copyable output -->
+            <div class="panel rules">
+                <h2>Rules</h2>
+                <ul id="rulesList">
+                    <li>This generator is intended to give you a challenge on a fresh character.</li>
+                    <li>If you hit your time limit or character dies, the run is over and your character should be deleted
+                    </li>
+                    <li>Should work on most Pre-CU SWGEmu servers</li>
+                </ul>
+
+                <div class="hr"></div>
+
+                <h2>Run Summary</h2>
+                <p class="mono">Use the copy button to get a shareable text block.</p>
+                <textarea id="summary" readonly></textarea>
+
+                <div class="copyRow">
+                    <div class="mono">Tip: paste into ingame notes.</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const TASKS_1 = [
+            { id: "t1-tutorial", title: "Complete the new player tutorial", minutes: 20 },
+            { id: "t1-helper-droid", title: "Finish your helper droid quests", minutes: 25 },
+            { id: "t1-withdrawals", title: "Suffer withdrawals", minutes: 30, details: "Trigger and experience withdrawals from spice." },
+            { id: "t1-bazaar-sale", title: "Sell an item to another player on the bazaar", minutes: 25, details: "Must complete the sale without asking someone to buy it" },
+            { id: "t1-incap-survive", title: "Get incapacitated without being killed", minutes: 20, details: "Become incapacitated at least once, recover, and continue." },
+            { id: "t1-house-bind", title: "Bind your location to a house", minutes: 60, details: "Buy, place and register a house." },
+            { id: "t1-credits-zero", title: "Get your credits down to 0 without sending any tips", minutes: 30, details: "No tipping to anyone, must spend it on items." },
+            { id: "t1-start-talus", title: "Start on Talus", minutes: 5, details: "Create your character starting on Talus." },
+            { id: "t1-resources", title: "Gather 5 different resource types", minutes: 10, details: "Bone, Copper, Radioactive Energy, Gas and Water" },
+            { id: "t1-clone", title: "Save your clone data", minutes: 5},
+            { id: "t1-repair", title: "Fail a repair on your main weapon", minutes: 5},
+        ];
+
+        const TASKS_2 = [
+            { id: "t2-fish-clothing", title: "Fish up a piece of clothing", minutes: 45 },
+            { id: "t2-jedi-poi-badges", title: "Collect all Jedi POI badges", minutes: 120, details: "Ben's hut (Tatooine) + Jedi Temple (Dantooine) + Exar Kun's Temple (Yavin)." },
+            { id: "t2-loot-outfit", title: "Loot a full outfit from multiple enemies", minutes: 60, details: "Shirt + pants + shoes, looted from more than one enemy." },
+            { id: "t2-hunting-mission", title: "Complete a hunting mission", minutes: 45, details: "From an explorer terminal" },
+            { id: "t2-credits-10k", title: "Get to 10,000 credits", minutes: 60 },
+            { id: "t2-duel", title: "Win or lose a duel", minutes: 15 },
+            { id: "t2-inventory", title: "Destroy everything in your inventory at the 2 hour mark", minutes: 5, details: "Everything non equipped, but keep your credits" },
+            { id: "t2-ent", title: "Complete an entertainer mission", minutes: 15 },
+        ];
+
+        const TASKS_3 = [
+            { id: "t3-join-faction", title: "Join a major faction", minutes: 30 },
+            { id: "t3-full-armor", title: "Get or craft an entire suit of armour", minutes: 120 },
+            { id: "t3-yavin-starport-walk", title: "Travel from one Yavin starport to another on foot", minutes: 90, details: "Must walk/run, no using a mount or speeder" },
+            { id: "t3-fill-inventory-1h", title: "Fill your inventory within the first hour", minutes: 60, details: "Fill all inventory slots (excluding equipped items) within 60 minutes." },
+            { id: "t3-single-attack-kill", title: "Defeat an enemy in a single attack", minutes: 30, details: "Any enemy counts. Must kill it in 1 hit" },
+            { id: "t3-dodge-streak", title: "Dodge 5 attacks in a row", minutes: 45, details: "Uses Dodge skill. Streak must be consecutive." },
+            { id: "t3-kill-50-jawas", title: "Kill 50 Jawas", minutes: 75 },
+            { id: "t3-train-or-trained", title: "Train or get trained by another player", minutes: 45 },
+        ];
+
+        const TASKS_4 = [
+            { id: "t4-title-secondary-line", title: "Set a personal title in a secondary combat profession", minutes: 150, details: "Complete one full line in a secondary combat profession, then set the title." },
+            { id: "t4-lootkit-no-buy", title: "Complete a loot kit without buying any pieces", minutes: 150, details: "Acquire all components through looting/crafting only." },
+            { id: "t4-difficult-poi-badges", title: "Collect all Difficult POI badges", minutes: 210, details: "Krayt Skeleton (Tatooine), Sarlacc (Tatooine), Tusken Pool (Tatooine), Krayt Graveyard (Tatooine), Lesser Sarlacc (Dathomir)." },
+            { id: "t4-one-content-badge", title: "Collect 1 content badge", minutes: 180, details: "Choose one: Jabba's Themepark, Nym's Themepark, Rebel Themepark, Imperial Themepark, Warren, or Corellian Corvette badges." },
+            { id: "t4-credits-100k", title: "Get 100,000 credits", minutes: 180 },
+            { id: "t4-hero", title: "Finish the Hero of Tatooine Questline", minutes: 200 },
+            { id: "t4-credits-finish", title: "Finish the run with less credits than you started with", minutes: 0, details: "You must not tip players to remove credits" },
+            { id: "t4-dark-jedi", title: "Kill a Dark Jedi NPC", minutes: 150, details: "Any variant is available" }
+        ];
+
+        const MODIFIERS = [
+            { id: "m-survival", title: "Survival mode", minutes: 0, details: "Keep food and drink above 0 after 15 minutes into the run to give time to buy some." },
+            { id: "m-no-buffs", title: "No other players' doctor or musician buffs", minutes: 0, details: "Self-only. No external doc/musician buffs." },
+            { id: "m-no-active-heal", title: "No active healing", minutes: 0, details: "Cannot heal damage or wounds using items/abilities; passive out-of-combat regen allowed." },
+            { id: "m-action-only", title: "Only kill with action", minutes: 0, details: "Kills must be dealt with Action (not Mind/Health), or auto attacks." },
+            { id: "m-no-pets", title: "No droids, pets, speeders or mounts allowed", minutes: 0, details: "No helpers or travel aids." },
+            { id: "m-no-major-cities", title: "Never visit Mos Eisley, Theed or Coronet", minutes: 0 },
+            { id: "m-pet-required", title: "Use a droid or pet to assist you in every combat encounter", minutes: 0, details: "Every fight must include your droid/pet assisting." },
+            { id: "m-species-lock", title: "Use a Wookiee or Ithorian", minutes: 0 },
+            { id: "m-credit-lock", title: "Only earn credits from selling items and looting", minutes: 0 },
+        ];
+
+        const IRONMAN_EXTRA_RULES = [
+            "IRON MAN MODE: Only use weapons and armour you craft yourself.",
+            "IRON MAN MODE: Only use resources you sampled yourself.",
+            "IRON MAN MODE: Looted and quest items may be used, except for weapons and armour.",
+            "IRON MAN MODE: No grouping or buffs from other players",
+            "IRON MAN MODE: No buying, selling or trading items with other players, though NPC interactions are allowed.",
+            "IRON MAN MODE: No use of banks, houses or droids for storage",
+            "IRON MAN MODE: Challenge ends when you kill an Ancient Krayt Dragon solo.",
+        ];
+
+        const rand = (n) => Math.floor(Math.random() * n);
+        const pickOne = (arr) => arr[rand(arr.length)];
+
+        function minutesToFriendly(m) {
+            if (!isFinite(m) || m <= 0) return "—";
+            const h = Math.floor(m / 60);
+            const r = m % 60;
+            if (h === 0) return `${m}m`;
+            if (r === 0) return `${h}h`;
+            return `${h}h ${r}m`;
+        }
+
+        function spinReveal(slotBodyEl, items, durationMs = 900, intervalMs = 55) {
+            return new Promise((resolve) => {
+                const start = performance.now();
+                const box = document.createElement("div");
+                box.className = "spinbox";
+                const line = document.createElement("div");
+                line.className = "spinning";
+                box.appendChild(line);
+                slotBodyEl.innerHTML = "";
+                slotBodyEl.appendChild(box);
+
+                const tick = () => {
+                    const t = performance.now() - start;
+                    const current = pickOne(items);
+                    line.textContent = current.title;
+                    if (t >= durationMs) {
+                        resolve();
+                        return;
+                    }
+                    setTimeout(tick, intervalMs);
+                };
+                tick();
+            });
+        }
+
+        const IRONMAN_CHANCE = 0.01;          // 1%
+        const IRONMAN_TIME_LIMIT_MIN = 12 * 60; // 720 minutes
+
+        const IRONMAN_ITEM = {
+            id: "ironman",
+            title: "Iron Man",
+            minutes: 0,
+            details: "See added rules for more info."
+        };
+
+        function rollIronMan() {
+            return Math.random() < IRONMAN_CHANCE;
+        }
+
+        function setRules(extraRules) {
+            const list = document.getElementById("rulesList");
+            if (!list) return;
+
+            list.querySelectorAll("li[data-ironman='1']").forEach(li => li.remove());
+
+            if (extraRules && extraRules.length) {
+                for (const r of extraRules) {
+                    const li = document.createElement("li");
+                    li.textContent = r;
+                    li.dataset.ironman = "1";
+                    list.appendChild(li);
+                }
+            }
+        }
+
+
+        function renderItem(bodyEl, item) {
+            bodyEl.innerHTML = "";
+            const t = document.createElement("div");
+            t.className = "title";
+            t.textContent = item.title;
+            bodyEl.appendChild(t);
+
+            if (item.details) {
+                const d = document.createElement("div");
+                d.className = "details";
+                d.textContent = item.details;
+                bodyEl.appendChild(d);
+            }
+        }
+
+        function setMins(slotIdx, mins) {
+            const el = document.getElementById(`mins${slotIdx}`);
+            if (el) el.textContent = isFinite(mins) ? `${mins}m` : "—";
+        }
+
+        function buildSummary(selected) {
+            const lines = [];
+            lines.push("SWGEmu Run Generator");
+
+            // Time limit line
+            lines.push(`Suggested time limit: ${minutesToFriendly(selected.totalMinutes)} (${selected.totalMinutes}m)`);
+            lines.push("");
+
+            // Tasks
+            lines.push(`Task 1: ${selected.t1.title}`);
+            if (selected.t1.details) lines.push(` - ${selected.t1.details}`);
+            lines.push("");
+
+            lines.push(`Task 2: ${selected.t2.title}`);
+            if (selected.t2.details) lines.push(` - ${selected.t2.details}`);
+            lines.push("");
+
+            lines.push(`Task 3: ${selected.t3.title}`);
+            if (selected.t3.details) lines.push(` - ${selected.t3.details}`);
+            lines.push("");
+
+            lines.push(`Task 4 (End Game): ${selected.t4.title}`);
+            if (selected.t4.details) lines.push(` - ${selected.t4.details}`);
+            lines.push("");
+
+            lines.push(`Modifier: ${selected.mod.title}`);
+            if (selected.mod.details) lines.push(` - ${selected.mod.details}`);
+
+            if (selected.isIronMan) {
+                lines.push("");
+                lines.push("===== IRON MAN MODE =====");
+                for (const r of (selected.ironManRules || [])) {
+                    lines.push(`- ${r.replace(/^IRON MAN MODE:\s*/i, "")}`);
+                }
+            }
+
+            return lines.join("\n");
+        }
+
+        function pickModifier() {
+            return pickOne(MODIFIERS);
+        }
+
+        async function generateRun() {
+            const body1 = document.getElementById("body1");
+            const body2 = document.getElementById("body2");
+            const body3 = document.getElementById("body3");
+            const body4 = document.getElementById("body4");
+            const body5 = document.getElementById("body5");
+
+            await spinReveal(body1, TASKS_1, 700);
+            await spinReveal(body2, TASKS_2, 850);
+            await spinReveal(body3, TASKS_3, 1000);
+            await spinReveal(body4, TASKS_4, 1100);
+            await spinReveal(body5, MODIFIERS, 900);
+
+            const isIronMan = rollIronMan();
+
+            let t1, t2, t3, t4, mod, totalMinutes, ironManRules;
+
+            if (isIronMan) {
+                t1 = IRONMAN_ITEM;
+                t2 = IRONMAN_ITEM;
+                t3 = IRONMAN_ITEM;
+                t4 = IRONMAN_ITEM;
+                mod = IRONMAN_ITEM;
+
+                totalMinutes = IRONMAN_TIME_LIMIT_MIN;
+                ironManRules = IRONMAN_EXTRA_RULES.slice();
+
+                setRules(ironManRules);
+            } else {
+                t1 = pickOne(TASKS_1);
+                t2 = pickOne(TASKS_2);
+                t3 = pickOne(TASKS_3);
+                t4 = pickOne(TASKS_4);
+                mod = pickModifier();
+
+                totalMinutes =
+                    (t1.minutes || 0) +
+                    (t2.minutes || 0) +
+                    (t3.minutes || 0) +
+                    (t4.minutes || 0);
+
+                setRules([]);
+            }
+
+            renderItem(body1, t1); setMins(1, t1.minutes);
+            renderItem(body2, t2); setMins(2, t2.minutes);
+            renderItem(body3, t3); setMins(3, t3.minutes);
+            renderItem(body4, t4); setMins(4, t4.minutes);
+            renderItem(body5, mod);
+
+            const totalMinutesEl = document.getElementById("totalMinutes");
+            if (totalMinutesEl) totalMinutesEl.textContent = `${totalMinutes}m`;
+
+            document.getElementById("timeLimit").textContent = minutesToFriendly(totalMinutes);
+
+            const selected = { t1, t2, t3, t4, mod, totalMinutes, isIronMan, ironManRules };
+            document.getElementById("summary").value = buildSummary(selected);
+        }
+
+        async function copySummary() {
+            const ta = document.getElementById("summary");
+            const text = ta.value;
+
+            try {
+                await navigator.clipboard.writeText(text);
+            } catch (e) {
+                ta.focus();
+                ta.select();
+                ta.setSelectionRange(0, ta.value.length);
+                document.execCommand("copy");
+            }
+        }
+
+        document.getElementById("btnGenerate").addEventListener("click", generateRun);
+        document.getElementById("btnCopy").addEventListener("click", copySummary);
+
+        generateRun();
+    </script>
+</body>
+
+</html>
